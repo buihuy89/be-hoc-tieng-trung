@@ -119,11 +119,19 @@ const SP = {
     this.vi = v.find(x => /^vi/i.test(x.lang)) || null;
   },
   stop() {
-    try { if (this.ok) speechSynthesis.cancel(); } catch (e) {}
+    /* Chỉ ngắt khi đang đọc: Safari/Chrome bỏ qua lệnh phát đến ngay sau cancel() khi không có gì đang đọc. */
+    try { if (this.ok && this.busy()) speechSynthesis.cancel(); } catch (e) {}
     try { if (this.tts) this.tts.stop(); } catch (e) {}
   },
   busy() { try { return this.ok && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } },
-  warned: false,
+  warned: false, last: null, cur: null,
+  count() { let v = []; try { v = speechSynthesis.getVoices() || []; } catch (e) {} return [v.length, v.filter(x => /^(zh|cmn)/i.test(x.lang)).length]; },
+  setLast(state, err) { this.last = { state, err: err || '' }; const el = document.getElementById('vstat'); if (el) el.textContent = this.statText(); },
+  statText() {
+    const l = this.last; if (!l) return 'chưa thử';
+    return l.state === 'ok' ? 'máy đã bắt đầu đọc. Nếu vẫn không nghe tiếng: tăng âm lượng, tắt chế độ im lặng.'
+      : l.state === 'error' ? 'máy báo lỗi “' + l.err + '”' : 'máy không phản hồi (không bắt đầu đọc được)';
+  },
   warn() {
     if (this.warned) return; this.warned = true;
     toast('Chưa nghe được tiếng? Bố mẹ kiểm tra: bật âm lượng, tắt chế độ im lặng, và vào ⚙ Góc bố mẹ → Thử giọng.');
@@ -132,15 +140,17 @@ const SP = {
     return new Promise(res => {
       let done = false, started = false;
       const fin = () => { if (!done) { done = true; clearTimeout(to); res(); } };
-      const to = setTimeout(() => { if (!started) SP.warn(); fin(); }, 2500 + text.length * 500 / rate);
+      const to = setTimeout(() => { if (!started) { SP.setLast('silent'); SP.warn(); } fin(); }, 2500 + text.length * 500 / rate);
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang; if (voice) u.voice = voice; u.rate = rate;
-        u.onstart = () => { started = true; };
+        u.onstart = () => { started = true; SP.setLast('ok'); };
         u.onend = fin;
-        u.onerror = ev => { if (!ev || (ev.error !== 'canceled' && ev.error !== 'interrupted')) SP.warn(); fin(); };
+        u.onerror = ev => { if (!ev || (ev.error !== 'canceled' && ev.error !== 'interrupted')) { SP.setLast('error', ev && ev.error); SP.warn(); } fin(); };
+        SP.cur = u; /* giữ tham chiếu để trình duyệt không thu dọn giữa chừng */
+        try { speechSynthesis.resume(); } catch (e) {}
         speechSynthesis.speak(u);
-      } catch (e) { SP.warn(); fin(); }
+      } catch (e) { SP.setLast('error', 'exception'); SP.warn(); fin(); }
     });
   },
   async claudeSay(text, opt) {
@@ -167,7 +177,7 @@ async function seq(parts, el) {
   const id = ++talkId;
   /* Phải gọi lệnh phát ngay khi bé chạm (iPad/Safari chặn nếu chờ), nên chỉ chờ khi đang có tiếng cần ngắt. */
   const busy = SP.busy();
-  SP.stop(); if (busy) await sleep(60);
+  SP.stop(); if (busy) await sleep(150);
   if (el) el.classList.add('speaking');
   for (const [lang, txt] of parts) {
     if (id !== talkId) break;
@@ -493,7 +503,7 @@ function renderModal() {
   box.innerHTML = `<div class="overlay" data-act="closeset"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sett" data-act="noop">
     <h2 id="sett">Góc bố mẹ</h2>
     ${sw('py', 'Hiện pinyin')}${sw('en', 'Hiện tiếng Anh')}${sw('vi', 'Hướng dẫn bằng giọng tiếng Việt trong bài kiểm tra')}${sw('slow', 'Luôn đọc chậm')}${sw('unlock', 'Mở khóa tất cả chặng và bài kiểm tra')}
-    <div class="voice"><div><b>Giọng tiếng Trung:</b> ${zh}</div><div><b>Giọng tiếng Việt:</b> ${SP.vi ? SP.vi.name : SP.tts ? 'Giọng đọc của Claude' : 'không có (bỏ qua lời hướng dẫn)'}</div>
+    <div class="voice"><div><b>Giọng tiếng Trung:</b> ${zh}</div><div><b>Số giọng máy có:</b> ${SP.ok ? SP.count()[0] + ' (tiếng Trung: ' + SP.count()[1] + ')' : 'máy không hỗ trợ đọc'}</div><div><b>Lần phát gần nhất:</b> <span id="vstat">${SP.statText()}</span></div><div><b>Giọng tiếng Việt:</b> ${SP.vi ? SP.vi.name : SP.tts ? 'Giọng đọc của Claude' : 'không có (bỏ qua lời hướng dẫn)'}</div>
       <button class="btn line" data-act="testvoice" style="align-self:flex-start">${ICON.speaker} Thử giọng</button>
       ${SP.zh ? '' : '<p class="mut">Cách cài giọng tiếng Trung: iPad/iPhone vào Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Trung. Android cài “Dịch vụ lời nói của Google” rồi tải giọng tiếng Trung. Windows vào Cài đặt › Thời gian và ngôn ngữ › Giọng nói › Thêm giọng › Tiếng Trung (Giản thể).</p>'}</div>
     <p class="mut">${Cloud.ref ? 'Tiến độ học được lưu tự động vào tài khoản Claude của bạn, mở trên máy khác vẫn còn.' : 'Tiến độ học được lưu tự động trong trình duyệt trên máy này.'} Đã học ${learnedIds().length} từ, ${totalStars()} sao.</p>
@@ -567,7 +577,7 @@ const A = {
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
-  ac(); if (SP.ok && !SP.zh) SP.load();
+  if (SP.ok && !SP.zh) SP.load();
   const f = A[el.dataset.act]; if (f) f(el.dataset, el);
 });
 document.addEventListener('change', e => {
