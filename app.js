@@ -122,17 +122,25 @@ const SP = {
     try { if (this.ok) speechSynthesis.cancel(); } catch (e) {}
     try { if (this.tts) this.tts.stop(); } catch (e) {}
   },
+  busy() { try { return this.ok && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } },
+  warned: false,
+  warn() {
+    if (this.warned) return; this.warned = true;
+    toast('Chưa nghe được tiếng? Bố mẹ kiểm tra: bật âm lượng, tắt chế độ im lặng, và vào ⚙ Góc bố mẹ → Thử giọng.');
+  },
   device(text, lang, voice, rate) {
     return new Promise(res => {
-      let done = false;
+      let done = false, started = false;
       const fin = () => { if (!done) { done = true; clearTimeout(to); res(); } };
-      const to = setTimeout(fin, 1800 + text.length * 500 / rate);
+      const to = setTimeout(() => { if (!started) SP.warn(); fin(); }, 2500 + text.length * 500 / rate);
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang; if (voice) u.voice = voice; u.rate = rate;
-        u.onend = fin; u.onerror = fin;
+        u.onstart = () => { started = true; };
+        u.onend = fin;
+        u.onerror = ev => { if (!ev || (ev.error !== 'canceled' && ev.error !== 'interrupted')) SP.warn(); fin(); };
         speechSynthesis.speak(u);
-      } catch (e) { fin(); }
+      } catch (e) { SP.warn(); fin(); }
     });
   },
   async claudeSay(text, opt) {
@@ -157,7 +165,9 @@ if (SP.ok) { SP.load(); try { speechSynthesis.addEventListener('voiceschanged', 
 let talkId = 0;
 async function seq(parts, el) {
   const id = ++talkId;
-  SP.stop(); await sleep(60);
+  /* Phải gọi lệnh phát ngay khi bé chạm (iPad/Safari chặn nếu chờ), nên chỉ chờ khi đang có tiếng cần ngắt. */
+  const busy = SP.busy();
+  SP.stop(); if (busy) await sleep(60);
   if (el) el.classList.add('speaking');
   for (const [lang, txt] of parts) {
     if (id !== talkId) break;
