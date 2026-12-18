@@ -13,6 +13,7 @@ Sau lần mở đầu tiên game chạy được cả khi không có mạng. Ti�
 | `app.js` | Logic: màn hình, giọng đọc, ghép từ, kiểm tra, ôn tập, lưu tiến độ |
 | `data.js` | **Toàn bộ từ vựng** – thêm từ / chủ đề ở đây |
 | `images.js` | Hình Twemoji (CC-BY 4.0) đóng gói sẵn |
+| `audio/`, `audio-index.js` | Âm thanh thu sẵn từng từ, cụm từ, câu (xem `tools/README.md`) |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Để cài như app và chạy offline |
 
 Mở `index.html` trực tiếp trong trình duyệt cũng chơi được (khi đó tiến độ lưu trong trình duyệt).
