@@ -38,7 +38,7 @@ const tvars = t => `--tb:${t.bg};--tl:${t.line};--tk:${t.ink}`;
 
 /* ---------------- Tiến độ ---------------- */
 const KEY = 'bhtt.progress.v1', DAY = 864e5, INT = [0, 1, 2, 4, 7, 14];
-const fresh = () => ({ v: 1, updated: 0, w: {}, st: {}, day: { d: '', n: 0, r: 0 }, set: { py: true, en: true, vi: true, slow: false, unlock: false, rec: false } });
+const fresh = () => ({ v: 1, updated: 0, w: {}, st: {}, day: { d: '', n: 0, r: 0 }, set: { py: true, en: true, vi: true, slow: false, unlock: false } });
 function normalize(o) { const p = Object.assign(fresh(), o || {}); p.set = Object.assign(fresh().set, p.set || {}); p.day = Object.assign(fresh().day, p.day || {}); return p; }
 let P = fresh();
 try { const s = localStorage.getItem(KEY); if (s) P = normalize(JSON.parse(s)); } catch (e) {}
@@ -111,8 +111,22 @@ const Cloud = {
 const AU = window.AUDIO_INDEX || { zh: [], vi: [] };
 const AUSET = { zh: new Set(AU.zh), vi: new Set(AU.vi) };
 const hexn = t => Array.from(t).map(c => c.codePointAt(0).toString(16)).join('-');
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const SP = {
-  au: null, pend: null,
+  au: null, pend: null, devFails: 0, testDev: false,
+  /* iPad/iPhone: giọng máy hay im lặng, nên ưu tiên giọng thu sẵn. Bố mẹ đổi được trong ⚙. Máy đã im lặng một lần thì lần sau dùng file thu sẵn ngay. */
+  rec() { return P.set.rec === undefined ? IOS : !!P.set.rec; },
+  preferRec() { return !this.testDev && (this.rec() || this.devFails > 0); },
+  /* Safari chỉ cho phát file âm thanh ngoài cú chạm nếu thẻ audio đã được "mở khóa" bằng một cú chạm trước đó. */
+  unlock() {
+    if (this.unlocked) return; this.unlocked = true;
+    try {
+      const a = this.au || (this.au = new Audio());
+      if (!a.paused || a.src) return;
+      a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+      const p = a.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  },
   fileSay(kind, text, slow) {
     if (!AUSET[kind].has(hexn(text))) return Promise.resolve(false);
     return new Promise(res => {
@@ -167,7 +181,7 @@ const SP = {
       const fin = r => { if (!done) { done = true; clearTimeout(to1); clearTimeout(to2); res(r); } };
       const to1 = setTimeout(() => {
         if (started) return;
-        SP.setLast('silent'); try { speechSynthesis.cancel(); } catch (e) {} fin(false);
+        SP.setLast('silent'); SP.devFails++; try { speechSynthesis.cancel(); } catch (e) {} fin(false);
       }, 1800);
       try {
         const u = new SpeechSynthesisUtterance(text);
@@ -176,7 +190,7 @@ const SP = {
         u.onend = () => fin(true);
         u.onerror = ev => {
           if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return fin(true);
-          SP.setLast('error', ev && ev.error); fin(false);
+          SP.setLast('error', ev && ev.error); SP.devFails++; fin(false);
         };
         SP.cur = u; /* giữ tham chiếu để trình duyệt không thu dọn giữa chừng */
         try { speechSynthesis.resume(); } catch (e) {}
@@ -191,21 +205,23 @@ const SP = {
   /* Mặc định dùng giọng có sẵn trên máy (Tingting, Linh...). Máy không đọc được thì dùng file thu sẵn. */
   async zhSay(text, slow) {
     slow = slow || P.set.slow;
-    if (P.set.rec && await this.fileSay('zh', text, slow)) return;
+    const first = this.preferRec();
+    if (first && await this.fileSay('zh', text, slow)) return;
     if (this.ok && !this.zh) this.load();
     if (this.zh || (this.ok && !this.tts)) {
       if (await this.device(text, 'zh-CN', this.zh, slow ? 0.55 : 0.85)) return;
     } else if (this.tts) return this.claudeSay(text, { language: 'zh-CN', rate: slow ? 0.7 : 0.9 });
-    if (!P.set.rec && await this.fileSay('zh', text, slow)) return;
+    if (!first && await this.fileSay('zh', text, slow)) return;
     this.warn();
   },
   async viSay(text) {
     if (!P.set.vi) return;
-    if (P.set.rec && await this.fileSay('vi', text, false)) return;
+    const first = this.preferRec();
+    if (first && await this.fileSay('vi', text, false)) return;
     if (this.ok && !this.vi) this.load();
     if (this.vi) { if (await this.device(text, 'vi-VN', this.vi, 1)) return; }
     else if (this.tts) return this.claudeSay(text, { language: 'vi' });
-    if (!P.set.rec) await this.fileSay('vi', text, false);
+    if (!first) await this.fileSay('vi', text, false);
   }
 };
 if (SP.ok) { SP.load(); try { speechSynthesis.addEventListener('voiceschanged', () => { SP.load(); renderModal(); }); } catch (e) {} }
@@ -536,12 +552,12 @@ function vResult() {
 function renderModal() {
   const box = $('modal');
   if (!M) { box.innerHTML = ''; return; }
-  const sw = (k, label) => `<label class="sw"><input type="checkbox" id="s-${k}" data-set="${k}" ${P.set[k] ? 'checked' : ''}> ${label}</label>`;
+  const sw = (k, label) => `<label class="sw"><input type="checkbox" id="s-${k}" data-set="${k}" ${(k === 'rec' ? SP.rec() : P.set[k]) ? 'checked' : ''}> ${label}</label>`;
   const zh = SP.zh ? `${SP.zh.name} (${SP.zh.lang})` : SP.tts ? 'Giọng đọc của Claude' : '<b style="color:#B3261E">Chưa tìm thấy giọng tiếng Trung trên máy này</b>';
   box.innerHTML = `<div class="overlay" data-act="closeset"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sett" data-act="noop">
     <h2 id="sett">Góc bố mẹ</h2>
-    ${sw('py', 'Hiện pinyin')}${sw('en', 'Hiện tiếng Anh')}${sw('vi', 'Hướng dẫn bằng giọng tiếng Việt trong bài kiểm tra')}${sw('slow', 'Luôn đọc chậm')}${sw('rec', 'Ưu tiên giọng thu sẵn. Tắt (mặc định): dùng giọng có sẵn trên máy, chỉ khi máy không đọc được mới dùng giọng thu sẵn')}${sw('unlock', 'Mở khóa tất cả chặng và bài kiểm tra')}
-    <div class="voice"><div><b>Giọng thu sẵn:</b> ${AU.zh.length + ' câu tiếng Trung, ' + AU.vi.length + ' câu tiếng Việt'} (${P.set.rec ? 'ưu tiên dùng' : 'dự phòng khi máy không đọc được'})</div><div><b>Giọng tiếng Trung của máy:</b> ${zh}</div><div><b>Số giọng máy có:</b> ${SP.ok ? SP.count()[0] + ' (tiếng Trung: ' + SP.count()[1] + ')' : 'máy không hỗ trợ đọc'}</div><div><b>Lần phát gần nhất:</b> <span id="vstat">${SP.statText()}</span></div><div><b>Giọng tiếng Việt của máy:</b> ${SP.vi ? SP.vi.name : SP.tts ? 'Giọng đọc của Claude' : 'không có (bỏ qua lời hướng dẫn)'}</div>
+    ${sw('py', 'Hiện pinyin')}${sw('en', 'Hiện tiếng Anh')}${sw('vi', 'Hướng dẫn bằng giọng tiếng Việt trong bài kiểm tra')}${sw('slow', 'Luôn đọc chậm')}${sw('rec', 'Ưu tiên giọng thu sẵn (tự bật trên iPad/iPhone). Tắt: dùng giọng có sẵn trên máy, chỉ khi máy không đọc được mới dùng giọng thu sẵn')}${sw('unlock', 'Mở khóa tất cả chặng và bài kiểm tra')}
+    <div class="voice"><div><b>Giọng thu sẵn:</b> ${AU.zh.length + ' câu tiếng Trung, ' + AU.vi.length + ' câu tiếng Việt'} (${SP.rec() ? 'ưu tiên dùng' : 'dự phòng khi máy không đọc được'})</div><div><b>Giọng tiếng Trung của máy:</b> ${zh}</div><div><b>Số giọng máy có:</b> ${SP.ok ? SP.count()[0] + ' (tiếng Trung: ' + SP.count()[1] + ')' : 'máy không hỗ trợ đọc'}</div><div><b>Lần phát gần nhất:</b> <span id="vstat">${SP.statText()}</span></div><div><b>Giọng tiếng Việt của máy:</b> ${SP.vi ? SP.vi.name : SP.tts ? 'Giọng đọc của Claude' : 'không có (bỏ qua lời hướng dẫn)'}</div>
       <button class="btn line" data-act="testvoice" style="align-self:flex-start">${ICON.speaker} Thử giọng</button>
       ${SP.zh ? '' : '<p class="mut">Cách cài giọng tiếng Trung: iPad/iPhone vào Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Trung. Android cài “Dịch vụ lời nói của Google” rồi tải giọng tiếng Trung. Windows vào Cài đặt › Thời gian và ngôn ngữ › Giọng nói › Thêm giọng › Tiếng Trung (Giản thể).</p>'}</div>
     <p class="mut">${Cloud.ref ? 'Tiến độ học được lưu tự động vào tài khoản Claude của bạn, mở trên máy khác vẫn còn.' : 'Tiến độ học được lưu tự động trong trình duyệt trên máy này.'} Đã học ${learnedIds().length} từ, ${totalStars()} sao.</p>
@@ -608,11 +624,12 @@ const A = {
   settings: () => { M = { reset: 0 }; renderModal(); const f = document.querySelector('#modal input'); if (f) f.focus(); },
   closeset: () => { M = null; renderModal(); },
   noop: () => {},
-  testvoice: () => seq([['zh', '你好！我是熊猫。'], ['vi', 'Xin chào! Mình là gấu trúc.']]),
+  testvoice: async () => { SP.testDev = true; SP.devFails = 0; await seq([['zh', '你好！我是熊猫。'], ['vi', 'Xin chào! Mình là gấu trúc.']]); SP.testDev = false; },
   reset1: () => { M.reset = 1; renderModal(); },
   reset0: () => { M.reset = 0; renderModal(); },
   reset2: () => { const set = P.set; P = fresh(); P.set = set; save(); M = null; renderModal(); go({ s: 'home' }); toast('Đã xóa tiến độ học.'); }
 };
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => SP.unlock(), true));
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   if (SP.ok && !SP.zh) SP.load();
