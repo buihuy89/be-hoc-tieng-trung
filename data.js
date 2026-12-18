@@ -14,6 +14,8 @@
  *   h    tính từ cho câu "… 很 …"          v   động từ cho câu "… 在 …" (con vật, gia đình) hoặc "我 … …" (món ăn)
  *   p    cụm từ tự viết  [["token token", "nghĩa Việt", "English"], …]   (W = chính từ đang học)
  *   s    câu tự viết, cùng dạng với p
+ *   pl   1 = danh từ số nhiều (eyes, shoes…)   ex  màu: từ ví dụ (苹果) · số: [từ, lượng từ]   vc  tên màu ngắn (đỏ)
+ *   ask  (chủ đề) câu hỏi trong bài kiểm tra nghe-chọn-hình
  */
 window.GAME_DATA = {
   /* Từ phụ dùng để ghép: chữ: [pinyin, loại, nghĩa Việt, English, English -ing] */
@@ -66,7 +68,21 @@ window.GAME_DATA = {
     "工作": ["gōngzuò", "v", "làm việc", "work", "working"],
     "做饭": ["zuòfàn", "v", "nấu cơm", "cook", "cooking"],
     "喝茶": ["hē chá", "v", "uống trà", "drink tea", "drinking tea"],
-    "哭": ["kū", "v", "khóc", "cry", "crying"]
+    "哭": ["kū", "v", "khóc", "cry", "crying"],
+    "新": ["xīn", "a", "mới", "new"],
+    "亮": ["liàng", "a", "sáng", "bright"],
+    "舒服": ["shūfu", "a", "êm", "comfy"],
+    "好听": ["hǎotīng", "a", "hay", "nice"],
+    "看": ["kàn", "v", "nhìn", "see", "seeing"],
+    "听": ["tīng", "v", "nghe", "hear", "hearing"],
+    "闻": ["wén", "v", "ngửi", "smell", "smelling"],
+    "有": ["yǒu", "v", "có", "have"],
+    "两": ["liǎng", "o", "hai", "two"],
+    "个": ["gè", "o", "cái", ""],
+    "只": ["zhī", "o", "con", ""],
+    "条": ["tiáo", "o", "con", ""],
+    "根": ["gēn", "o", "quả", ""],
+    "颗": ["kē", "o", "viên", ""]
   },
 
   /* Lượng từ: chữ: [một + lượng từ, pinyin, nghĩa Việt (null = "một " + vi), English (null = a/an), dùng dạng số nhiều ep?] */
@@ -83,7 +99,20 @@ window.GAME_DATA = {
     "杯": ["一杯", "yì bēi", "một cốc", "a cup of", false],
     "块": ["一块", "yí kuài", "một miếng", "a piece of", false],
     "串": ["一串", "yí chuàn", "một chùm", "a bunch of", true],
-    "双": ["一双", "yì shuāng", "một đôi", "a pair of", true]
+    "双": ["一双", "yì shuāng", "một đôi", "a pair of", true],
+    "张": ["一张", "yì zhāng", null, null],
+    "扇": ["一扇", "yí shàn", null, null],
+    "盏": ["一盏", "yì zhǎn", null, null],
+    "部": ["一部", "yí bù", null, null],
+    "台": ["一台", "yì tái", null, null],
+    "副": ["一副", "yí fù", null, null],
+    "件": ["一件", "yí jiàn", "một chiếc", "a piece of", false],
+    "顶": ["一顶", "yì dǐng", null, null],
+    "辆": ["一辆", "yí liàng", null, null],
+    "架": ["一架", "yí jià", null, null],
+    "列": ["一列", "yí liè", null, null],
+    "本": ["一本", "yì běn", null, null],
+    "支": ["一支", "yì zhī", null, null]
   },
 
   TOPICS: [
@@ -204,15 +233,173 @@ window.GAME_DATA = {
           { id: "shaozi", zh: "勺子", py: "sháozi", vi: "cái thìa", vb: "thìa", en: "spoon", img: "1f944", cl: "把", a: "小", h: "漂亮", v: "用" }
         ]
       ]
+    },
+    {
+      id: "school", zh: "学校", py: "xuéxiào", vi: "Bạn bè & thầy cô", en: "School",
+      kind: "school", ask: "Từ nào vừa được đọc?", bg: "#E6EEFF", line: "#C3D4F7", ink: "#1F4FA8", icon: "people",
+      stages: [
+        [
+          { id: "laoshi", zh: "老师", py: "lǎoshī", vi: "thầy cô giáo", en: "teacher", img: "1f9d1-200d-1f3eb", h: "好", v: "工作" },
+          { id: "tongxue", zh: "同学", py: "tóngxué", vi: "bạn cùng lớp", en: "classmate", img: "1f46c", h: "可爱", v: "玩" },
+          { id: "pengyou", zh: "朋友", py: "péngyou", vi: "bạn", en: "friend", img: "1f46b", h: "好", v: "玩" },
+          { id: "xuesheng", zh: "学生", py: "xuésheng", vi: "học sinh", en: "student", img: "1f9d1-200d-1f393", h: "聪明", v: "看书" },
+          { id: "xuexiao", zh: "学校", py: "xuéxiào", vi: "trường học", en: "school", img: "1f3eb", h: "大" },
+          { id: "shu", zh: "书", py: "shū", vi: "quyển sách", vb: "sách", en: "book", img: "1f4d6", cl: "本", a: "新", h: "漂亮" },
+          { id: "qianbi", zh: "铅笔", py: "qiānbǐ", vi: "cái bút chì", vb: "bút chì", en: "pencil", img: "270f", cl: "支", a: "新", h: "长" },
+          { id: "shubao", zh: "书包", py: "shūbāo", vi: "cái cặp sách", vb: "cặp sách", en: "schoolbag", img: "1f392", cl: "个", a: "大", h: "漂亮" },
+          { id: "chizi", zh: "尺子", py: "chǐzi", vi: "cái thước", vb: "thước", en: "ruler", img: "1f4cf", cl: "把", a: "新", h: "长" },
+          { id: "jiandao", zh: "剪刀", py: "jiǎndāo", vi: "cái kéo", vb: "kéo", en: "scissors", ep: "scissors", ea: "a pair of", pl: 1, img: "2702", cl: "把", a: "小" }
+        ],
+        [
+          { id: "xiaopengyou", zh: "小朋友", py: "xiǎopéngyou", vi: "bạn nhỏ", en: "child", ep: "children", img: "1f9d2", h: "可爱", v: "玩" },
+          { id: "xiaoche", zh: "校车", py: "xiàochē", vi: "chiếc xe buýt trường", vb: "xe buýt trường", en: "school bus", ep: "school buses", img: "1f68c", cl: "辆", a: "黄", h: "快" },
+          { id: "wanju", zh: "玩具", py: "wánjù", vi: "món đồ chơi", vb: "đồ chơi", en: "toy", img: "1f9f8", cl: "个", a: "新", h: "可爱" },
+          { id: "qiu", zh: "球", py: "qiú", vi: "quả bóng", vb: "bóng", en: "ball", img: "26bd", cl: "个", a: "大", h: "漂亮" },
+          { id: "jimu", zh: "积木", py: "jīmù", vi: "khối xếp hình", vb: "xếp hình", en: "building blocks", ep: "building blocks", pl: 1, img: "1f9f1", h: "漂亮" },
+          { id: "hua", zh: "画", py: "huà", vi: "bức tranh", vb: "tranh", en: "picture", img: "1f5bc", cl: "张", a: "新", h: "漂亮" },
+          { id: "yinyue", zh: "音乐", py: "yīnyuè", vi: "âm nhạc", en: "music", m: 1, img: "1f3b5", h: "好听" },
+          { id: "diannao", zh: "电脑", py: "diànnǎo", vi: "chiếc máy tính", vb: "máy tính", en: "computer", img: "1f4bb", cl: "台", a: "新", h: "快" },
+          { id: "zhong", zh: "钟", py: "zhōng", vi: "cái đồng hồ", vb: "đồng hồ", en: "clock", img: "23f0", cl: "个", a: "大", h: "漂亮" },
+          { id: "ditu", zh: "地图", py: "dìtú", vi: "tấm bản đồ", vb: "bản đồ", en: "map", img: "1f5fa", cl: "张", a: "新", h: "大" }
+        ]
+      ]
+    },
+    {
+      id: "things", zh: "东西", py: "dōngxi", vi: "Đồ vật", en: "Things",
+      kind: "thing", ask: "Đồ vật nào vừa được đọc?", bg: "#EFEAFB", line: "#D6CCF1", ink: "#5B34A8", icon: "box",
+      stages: [
+        [
+          { id: "yizi", zh: "椅子", py: "yǐzi", vi: "cái ghế", vb: "ghế", en: "chair", img: "1fa91", cl: "把", a: "小", h: "漂亮" },
+          { id: "chuang", zh: "床", py: "chuáng", vi: "cái giường", vb: "giường", en: "bed", img: "1f6cf", cl: "张", a: "大", h: "舒服" },
+          { id: "men", zh: "门", py: "mén", vi: "cánh cửa", vb: "cửa", en: "door", img: "1f6aa", cl: "扇", a: "新", h: "大" },
+          { id: "deng", zh: "灯", py: "dēng", vi: "cái đèn", vb: "đèn", en: "lamp", img: "1f4a1", cl: "盏", a: "小", h: "亮" },
+          { id: "beizi", zh: "杯子", py: "bēizi", vi: "cái cốc", vb: "cốc", en: "cup", img: "1f964", cl: "个", a: "小", h: "漂亮" },
+          { id: "san", zh: "伞", py: "sǎn", vi: "cái ô", vb: "ô", en: "umbrella", img: "2602", cl: "把", a: "红", h: "漂亮" },
+          { id: "yaoshi", zh: "钥匙", py: "yàoshi", vi: "chiếc chìa khóa", vb: "chìa khóa", en: "key", img: "1f511", cl: "把", a: "新", h: "小" },
+          { id: "shouji", zh: "手机", py: "shǒujī", vi: "chiếc điện thoại", vb: "điện thoại", en: "phone", img: "1f4f1", cl: "部", a: "新", h: "快" },
+          { id: "dianshi", zh: "电视", py: "diànshì", vi: "cái ti vi", vb: "ti vi", en: "TV", ep: "TVs", ea: "a", img: "1f4fa", cl: "台", a: "大", h: "亮" },
+          { id: "yanjing", zh: "眼镜", py: "yǎnjìng", vi: "cái kính", vb: "kính", en: "glasses", ep: "glasses", ea: "a pair of", img: "1f453", cl: "副", a: "新", h: "漂亮" }
+        ],
+        [
+          { id: "yifu", zh: "衣服", py: "yīfu", vi: "quần áo", vb: "áo", en: "clothes", ep: "clothes", ea: "a piece of", pl: 1, img: "1f455", cl: "件", a: "新", h: "漂亮" },
+          { id: "xiezi", zh: "鞋子", py: "xiézi", vi: "đôi giày", vb: "giày", en: "shoe", ep: "shoes", pl: 1, img: "1f45f", cl: "双", a: "红", h: "漂亮" },
+          { id: "maozi", zh: "帽子", py: "màozi", vi: "cái mũ", vb: "mũ", en: "hat", img: "1f9e2", cl: "顶", a: "红", h: "可爱" },
+          { id: "shoubiao", zh: "手表", py: "shǒubiǎo", vi: "chiếc đồng hồ đeo tay", vb: "đồng hồ đeo tay", en: "watch", ep: "watches", img: "231a", cl: "只", a: "新", h: "漂亮" },
+          { id: "che", zh: "车", py: "chē", vi: "chiếc xe", vb: "xe", en: "car", img: "1f697", cl: "辆", a: "红", h: "快" },
+          { id: "feiji", zh: "飞机", py: "fēijī", vi: "chiếc máy bay", vb: "máy bay", en: "airplane", img: "2708", cl: "架", a: "大", h: "快" },
+          { id: "zixingche", zh: "自行车", py: "zìxíngchē", vi: "chiếc xe đạp", vb: "xe đạp", en: "bicycle", img: "1f6b2", cl: "辆", a: "红", h: "漂亮" },
+          { id: "chuan", zh: "船", py: "chuán", vi: "chiếc thuyền", vb: "thuyền", en: "boat", img: "1f6a2", cl: "条", a: "小", h: "大" },
+          { id: "huoche", zh: "火车", py: "huǒchē", vi: "đoàn tàu hỏa", vb: "tàu hỏa", en: "train", img: "1f686", cl: "列", a: "长", h: "快" },
+          { id: "qiqiu", zh: "气球", py: "qìqiú", vi: "quả bóng bay", vb: "bóng bay", en: "balloon", img: "1f388", cl: "个", a: "红", h: "漂亮" }
+        ]
+      ]
+    },
+    {
+      id: "colors", zh: "颜色", py: "yánsè", vi: "Màu sắc", en: "Colors",
+      kind: "color", ask: "Màu nào vừa được đọc?", bg: "#FDEAF4", line: "#F6C9E1", ink: "#A3246B", icon: "drop",
+      stages: [
+        [
+          { id: "hongse", zh: "红色", py: "hóngsè", vi: "màu đỏ", vc: "đỏ", en: "red", m: 1, img: "1f534", ex: "苹果" },
+          { id: "huangse", zh: "黄色", py: "huángsè", vi: "màu vàng", vc: "vàng", en: "yellow", m: 1, img: "1f7e1", ex: "香蕉" },
+          { id: "lanse", zh: "蓝色", py: "lánsè", vi: "màu xanh dương", vc: "xanh dương", en: "blue", m: 1, img: "1f535", ex: "鲸鱼" },
+          { id: "lvse", zh: "绿色", py: "lǜsè", vi: "màu xanh lá", vc: "xanh lá", en: "green", m: 1, img: "1f7e2", ex: "青蛙" },
+          { id: "baise", zh: "白色", py: "báisè", vi: "màu trắng", vc: "trắng", en: "white", m: 1, img: "26aa", ex: "兔子" },
+          { id: "heise", zh: "黑色", py: "hēisè", vi: "màu đen", vc: "đen", en: "black", m: 1, img: "26ab", ex: "猫" },
+          { id: "zise", zh: "紫色", py: "zǐsè", vi: "màu tím", vc: "tím", en: "purple", m: 1, img: "1f7e3", ex: "葡萄" },
+          { id: "chengse", zh: "橙色", py: "chéngsè", vi: "màu cam", vc: "cam", en: "orange", m: 1, img: "1f7e0", ex: "胡萝卜" },
+          { id: "zongse", zh: "棕色", py: "zōngsè", vi: "màu nâu", vc: "nâu", en: "brown", m: 1, img: "1f7e4", ex: "熊" },
+          { id: "fenhongse", zh: "粉红色", py: "fěnhóngsè", vi: "màu hồng", vc: "hồng", en: "pink", m: 1, img: "1fa77", ex: "猪" }
+        ],
+        [
+          { id: "huise", zh: "灰色", py: "huīsè", vi: "màu xám", vc: "xám", en: "gray", m: 1, img: "1fa76", ex: "大象" },
+          { id: "jinse", zh: "金色", py: "jīnsè", vi: "màu vàng kim", vc: "vàng kim", en: "gold", m: 1, img: "1f947", ex: "狮子" },
+          { id: "yinse", zh: "银色", py: "yínsè", vi: "màu bạc", vc: "bạc", en: "silver", m: 1, img: "1f948", ex: "勺子" },
+          { id: "caihong", zh: "彩虹", py: "cǎihóng", vi: "cầu vồng", en: "rainbow", img: "1f308",
+            p: [["大 W", "cầu vồng lớn", "big rainbow"]],
+            s: [["这 是 W", "Đây là cầu vồng.", "This is a rainbow."], ["W 很 漂亮", "Cầu vồng rất đẹp.", "The rainbow is very pretty."]] },
+          { id: "taiyang", zh: "太阳", py: "tàiyáng", vi: "mặt trời", en: "sun", img: "2600",
+            p: [["黄色 的 W", "mặt trời màu vàng", "yellow sun"]],
+            s: [["这 是 W", "Đây là mặt trời.", "This is the sun."], ["W 是 黄色 的", "Mặt trời màu vàng.", "The sun is yellow."], ["W 很 大", "Mặt trời rất to.", "The sun is very big."]] },
+          { id: "yueliang", zh: "月亮", py: "yuèliang", vi: "mặt trăng", en: "moon", img: "1f319",
+            p: [["白色 的 W", "mặt trăng màu trắng", "white moon"]],
+            s: [["这 是 W", "Đây là mặt trăng.", "This is the moon."], ["W 是 白色 的", "Mặt trăng màu trắng.", "The moon is white."], ["W 很 漂亮", "Mặt trăng rất đẹp.", "The moon is very pretty."]] },
+          { id: "xingxing", zh: "星星", py: "xīngxing", vi: "ngôi sao", en: "star", img: "2b50",
+            p: [["小 W", "ngôi sao nhỏ", "small star"]],
+            s: [["这 是 W", "Đây là ngôi sao.", "This is a star."], ["W 是 黄色 的", "Ngôi sao màu vàng.", "The star is yellow."], ["W 很 小", "Ngôi sao rất nhỏ.", "The star is very small."]] },
+          { id: "yun", zh: "云", py: "yún", vi: "đám mây", en: "cloud", img: "2601",
+            p: [["白色 的 W", "đám mây trắng", "white cloud"]],
+            s: [["这 是 W", "Đây là đám mây.", "This is a cloud."], ["W 是 白色 的", "Đám mây màu trắng.", "The cloud is white."], ["W 很 大", "Đám mây rất to.", "The cloud is very big."]] },
+          { id: "huaduo", zh: "花", py: "huā", vi: "bông hoa", en: "flower", img: "1f338",
+            p: [["红色 的 W", "bông hoa đỏ", "red flower"]],
+            s: [["这 是 W", "Đây là bông hoa.", "This is a flower."], ["W 是 红色 的", "Bông hoa màu đỏ.", "The flower is red."], ["W 很 漂亮", "Bông hoa rất đẹp.", "The flower is very pretty."]] },
+          { id: "aixin", zh: "爱心", py: "àixīn", vi: "trái tim", en: "heart", img: "2764",
+            p: [["红色 的 W", "trái tim đỏ", "red heart"]],
+            s: [["这 是 W", "Đây là trái tim.", "This is a heart."], ["W 是 红色 的", "Trái tim màu đỏ.", "The heart is red."], ["我 喜欢 W", "Con thích trái tim.", "I like hearts."]] }
+        ]
+      ]
+    },
+    {
+      id: "numbers", zh: "数字", py: "shùzì", vi: "Số đếm", en: "Numbers",
+      kind: "num", ask: "Số nào vừa được đọc?", bg: "#E3F6F2", line: "#BFE6DE", ink: "#0E6B5C", icon: "hash",
+      stages: [
+        [
+          { id: "n1", zh: "一", py: "yī", vi: "một", en: "one", t: "o", img: "num-1", ex: ["猫", "只"] },
+          { id: "n2", zh: "二", py: "èr", vi: "hai", en: "two", t: "o", img: "num-2", ex: ["狗", "只"] },
+          { id: "n3", zh: "三", py: "sān", vi: "ba", en: "three", t: "o", img: "num-3", ex: ["鱼", "条"] },
+          { id: "n4", zh: "四", py: "sì", vi: "bốn", en: "four", t: "o", img: "num-4", ex: ["兔子", "只"] },
+          { id: "n5", zh: "五", py: "wǔ", vi: "năm", en: "five", t: "o", img: "num-5", ex: ["苹果", "个"] },
+          { id: "n6", zh: "六", py: "liù", vi: "sáu", en: "six", t: "o", img: "num-6", ex: ["香蕉", "根"] },
+          { id: "n7", zh: "七", py: "qī", vi: "bảy", en: "seven", t: "o", img: "num-7", ex: ["鸡蛋", "个"] },
+          { id: "n8", zh: "八", py: "bā", vi: "tám", en: "eight", t: "o", img: "num-8", ex: ["糖果", "颗"] },
+          { id: "n9", zh: "九", py: "jiǔ", vi: "chín", en: "nine", t: "o", img: "num-9", ex: ["熊猫", "只"] },
+          { id: "n10", zh: "十", py: "shí", vi: "mười", en: "ten", t: "o", img: "num-10", ex: ["草莓", "个"] }
+        ],
+        [
+          { id: "n11", zh: "十一", py: "shíyī", vi: "mười một", en: "eleven", t: "o", img: "num-11", ex: ["苹果", "个"] },
+          { id: "n12", zh: "十二", py: "shí'èr", vi: "mười hai", en: "twelve", t: "o", img: "num-12", ex: ["鸡蛋", "个"] },
+          { id: "n13", zh: "十三", py: "shísān", vi: "mười ba", en: "thirteen", t: "o", img: "num-13", ex: ["糖果", "颗"] },
+          { id: "n14", zh: "十四", py: "shísì", vi: "mười bốn", en: "fourteen", t: "o", img: "num-14", ex: ["香蕉", "根"] },
+          { id: "n15", zh: "十五", py: "shíwǔ", vi: "mười lăm", en: "fifteen", t: "o", img: "num-15", ex: ["饺子", "个"] },
+          { id: "n16", zh: "十六", py: "shíliù", vi: "mười sáu", en: "sixteen", t: "o", img: "num-16", ex: ["草莓", "个"] },
+          { id: "n17", zh: "十七", py: "shíqī", vi: "mười bảy", en: "seventeen", t: "o", img: "num-17", ex: ["鱼", "条"] },
+          { id: "n18", zh: "十八", py: "shíbā", vi: "mười tám", en: "eighteen", t: "o", img: "num-18", ex: ["猫", "只"] },
+          { id: "n19", zh: "十九", py: "shíjiǔ", vi: "mười chín", en: "nineteen", t: "o", img: "num-19", ex: ["狗", "只"] },
+          { id: "n20", zh: "二十", py: "èrshí", vi: "hai mươi", en: "twenty", t: "o", img: "num-20", ex: ["鸭子", "只"] }
+        ]
+      ]
+    },
+    {
+      id: "body", zh: "身体", py: "shēntǐ", vi: "Cơ thể", en: "Body",
+      kind: "body", ask: "Bộ phận nào vừa được đọc?", bg: "#FFE9E3", line: "#F7C6BA", ink: "#B23A1E", icon: "body",
+      stages: [
+        [
+          { id: "yanjing2", zh: "眼睛", py: "yǎnjing", vi: "đôi mắt", vb: "mắt", en: "eyes", pl: 1, img: "1f440", h: "大", v: "看" },
+          { id: "bizi", zh: "鼻子", py: "bízi", vi: "cái mũi", vb: "mũi", en: "nose", img: "1f443", h: "小", v: "闻" },
+          { id: "zuiba", zh: "嘴巴", py: "zuǐba", vi: "cái miệng", vb: "miệng", en: "mouth", img: "1f444", h: "小", v: "吃" },
+          { id: "erduo", zh: "耳朵", py: "ěrduo", vi: "đôi tai", vb: "tai", en: "ears", pl: 1, img: "1f442", h: "大", v: "听" },
+          { id: "lian", zh: "脸", py: "liǎn", vi: "khuôn mặt", vb: "mặt", en: "face", img: "1f642", h: "可爱" },
+          { id: "shou", zh: "手", py: "shǒu", vi: "bàn tay", vb: "tay", en: "hand", img: "270b", h: "小", v: "画画" },
+          { id: "jiao", zh: "脚", py: "jiǎo", vi: "bàn chân", vb: "chân", en: "foot", img: "1f9b6", h: "大", v: "跑" },
+          { id: "tui", zh: "腿", py: "tuǐ", vi: "cẳng chân", vb: "chân", en: "leg", img: "1f9b5", h: "长", v: "跳" },
+          { id: "yachi", zh: "牙齿", py: "yáchǐ", vi: "những chiếc răng", vb: "răng", en: "teeth", pl: 1, img: "1f9b7", h: "白", v: "吃" },
+          { id: "toufa", zh: "头发", py: "tóufa", vi: "mái tóc", vb: "tóc", en: "hair", m: 1, img: "1f487", h: "长" }
+        ],
+        [
+          { id: "shouzhi", zh: "手指", py: "shǒuzhǐ", vi: "ngón tay", en: "finger", img: "261d", h: "长" },
+          { id: "damuzhi", zh: "大拇指", py: "dàmǔzhǐ", vi: "ngón tay cái", en: "thumb", img: "1f44d", h: "大" },
+          { id: "zhijia", zh: "指甲", py: "zhǐjia", vi: "móng tay", en: "fingernail", img: "1f485", h: "长" },
+          { id: "shetou", zh: "舌头", py: "shétou", vi: "cái lưỡi", vb: "lưỡi", en: "tongue", img: "1f445", h: "红" },
+          { id: "shoubi", zh: "手臂", py: "shǒubì", vi: "cánh tay", en: "arm", img: "1f4aa", h: "长" },
+          { id: "xin", zh: "心", py: "xīn", vi: "trái tim", en: "heart", img: "2764", h: "好" },
+          { id: "danao", zh: "大脑", py: "dànǎo", vi: "bộ não", en: "brain", img: "1f9e0", h: "聪明" },
+          { id: "gutou", zh: "骨头", py: "gǔtou", vi: "cái xương", vb: "xương", en: "bone", img: "1f9b4", h: "白" },
+          { id: "tou", zh: "头", py: "tóu", vi: "cái đầu", vb: "đầu", en: "head", img: "1f464", h: "大" },
+          { id: "zuichun", zh: "嘴唇", py: "zuǐchún", vi: "đôi môi", vb: "môi", en: "lips", pl: 1, img: "1f48b", h: "红" }
+        ]
+      ]
     }
   ],
 
   /* Chủ đề sẽ có ở bản sau (hiện mờ trên trang chủ) */
-  SOON: [
-    { zh: "学校", py: "xuéxiào", vi: "Bạn bè & thầy cô", icon: "people" },
-    { zh: "东西", py: "dōngxi", vi: "Đồ vật", icon: "box" },
-    { zh: "颜色", py: "yánsè", vi: "Màu sắc", icon: "drop" },
-    { zh: "数字", py: "shùzì", vi: "Số đếm", icon: "hash" },
-    { zh: "身体", py: "shēntǐ", vi: "Cơ thể", icon: "body" }
-  ]
+  SOON: []
 };
