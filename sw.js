@@ -1,5 +1,5 @@
 /* Bé học tiếng Trung – bộ nhớ đệm để chạy offline. Đổi VERSION khi cập nhật game để máy tải bản mới. */
-const VERSION = 'bhtt-v9';
+const VERSION = 'bhtt-v10';
 const FILES = ['./', 'index.html', 'app.js', 'data.js', 'images.js', 'audio-index.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
